@@ -1,3 +1,14 @@
 __pycache__/
 *.pyc
 .DS_Store
+# LaTeX build files of paper/tex
+paper/tex/*.aux
+paper/tex/*.log
+paper/tex/*.dvi
+paper/tex/*.fls
+paper/tex/*.fdb_latexmk
+paper/tex/*.bbl
+paper/tex/*.blg
+paper/tex/*.out
+paper/tex/*.synctex.gz
+paper/tex/main.pdf
