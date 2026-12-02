@@ -1,16 +1,15 @@
-% fig_teaser.tex -- Figure 1 (in the title block, full width): the idea in three panels.
+% fig_teaser.tex -- Figure 1 (in the title block, left of Figure 2): the idea of BURST in two panels.
 %   (a) the nearest-neighbour distance has no unit: two inputs at the same distance r from their nearest train image
 %   (b) one transposition as the unit: the train image and its transposed copy; the distance tau between their descriptors; r measured in units of tau (same geometry as (a))
-%   (c) real scores (figs/fig_hist_in64.tex, written by gen/mk.py): ImageNet-64 against iNaturalist, distance only and TRA
 % Colours: navy = train images (kept at inference), white square = the transposed copy (used once), red = the input / OOD.
 \begingroup
 \tikzset{tz/.style={font=\figlab, line cap=round, line join=round}, lab/.style={font=\figlab, inner sep=1pt, align=center},
   tr/.style={circle, fill=navyc, inner sep=0, minimum size=4.2pt}, cp/.style={rectangle, draw=navyc, fill=white, line width=0.6pt, inner sep=0, minimum size=4.0pt},
-  inp/.style={star, star points=5, star point ratio=2.2, fill=redc, inner sep=1.2pt}}
-\newcommand{\paneltitle}[1]{{\fontsize{7.4}{9}\selectfont\bfseries #1}\\[0.6mm]}
+  inp/.style={star, star points=5, star point ratio=2.2, fill=redc, inner sep=1.2pt}}%
+\newcommand{\paneltitle}[1]{{\fontsize{7.4}{9}\selectfont\bfseries #1}\\[0.6mm]}%
 \noindent
 \begin{minipage}[t][47mm][t]{35mm}\centering
-\paneltitle{(a) 距離には単位がない}
+\paneltitle{(a) 最近傍の距離}
 \begin{tikzpicture}[tz]
 \useasboundingbox (0,-0.45) rectangle (3.5,3.55);
 \coordinate (A) at (0.75,1.85); \coordinate (B) at (2.45,1.85);
@@ -23,9 +22,9 @@
 \node[tr] at (0.3,0.05) {}; \node[lab, anchor=west] at (0.42,0.05) {train 画像};
 \node[inp, inner sep=0.95pt] at (2.0,0.05) {}; \node[lab, anchor=west] at (2.12,0.05) {入力};
 \end{tikzpicture}
-\end{minipage}\hfill
+\end{minipage}\hspace{3mm}%
 \begin{minipage}[t][47mm][t]{66mm}\centering
-\paneltitle{(b) 転置1つを長さの単位にする}
+\paneltitle{(b) 転置距離を単位にした距離}
 \begin{tikzpicture}[tz, >={Stealth[length=1.5mm, width=1.2mm]}]
 \useasboundingbox (0,-0.45) rectangle (6.6,3.55);
 % the train image and its transposed copy
@@ -56,10 +55,5 @@
 \node[cp] at (2.74,0.62) {}; \node[lab, anchor=west] at (2.86,0.62) {転置した train 画像};
 \draw[navyc!55, densely dashed, line width=0.5pt] (2.62,0.3) -- (2.88,0.3); \node[lab, anchor=west] at (2.92,0.3) {半径 $\tau$};
 \end{tikzpicture}
-\end{minipage}\hfill
-\begin{minipage}[t][47mm][t]{70mm}\centering
-\paneltitle{(c) ImageNet-64 と iNaturalist のスコアの分布}
-\vspace{0.5mm}
-\input{figs/fig_hist_in64}
-\end{minipage}
+\end{minipage}%
 \endgroup

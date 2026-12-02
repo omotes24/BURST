@@ -16,7 +16,7 @@
 #         t2time.json (Table 1 and Table S5: BURST and CFS timed under the same conditions as the other rows, CFS with its pass stopped after the last block it reads;
 #                     runs/sx/t2time.json of the GPU server, code/sx_t2_time.py, PROTOCOL_SX.md addendum T2); the pass fractions and the inference time of Section 5.5
 #   writes ../numbers.tex, the table bodies of the main text (tab_main, tab_unit, tab_ctrl), the table bodies of the supplement (supp_*.tex, tab_parts.tex) and the data figures (figs/fig_hist_*, fig_blk, fig_rho, fig_pairs).
-#   The schematic figures (figs/fig_defect.tex, fig_why.tex, fig_s_*.tex) are written by hand; the numbers under the eight symmetries come from here (\nSymMin...).
+#   The schematic figures (figs/fig_shift.tex, fig_desc.tex, fig_sym.tex, fig_score.tex) are written by hand; the numbers under the eight symmetries come from here (\nSymMin...).
 import json, os, math, hashlib
 from decimal import Decimal, ROUND_HALF_UP
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.dirname(HERE); D = os.path.join(OUT, 'data'); J = lambda n: json.load(open(f'{D}/{n}.json'))

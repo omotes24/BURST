@@ -16,11 +16,18 @@
 \input{preamble}
 \makeatletter
 % Figure 1 sits in the title block (full width, above the abstract): a double-column float cannot be placed on the first page
-\newcommand{\teaserblock}{\vspace{1mm}\noindent\begin{minipage}{\textwidth}\centering
+\newcommand{\teaserblock}{\vspace{1mm}\noindent
+\begin{minipage}[t]{104mm}\vspace{0pt}\centering
 \figinput{fig_teaser}\par\vspace{0.5mm}
-\def\@captype{figure}\capwidth\textwidth\ecapwidth\textwidth\abovecaptionskip1mm\belowcaptionskip\z@
-\caption{\textbf{転置1つが, 距離の単位になる.} (a) 最近傍の距離 $r$ には基準になる長さがない. 左右の入力(赤い星)は, train 画像(紺の丸)から同じ距離にある. (b) \method{} は, train 画像とその転置(白い四角)の記述子の距離 $\tau$ を train 画像ごとに1つ持ち, 入力までの距離 $r$ を $\tau$ で割る. $\tau$ より近ければ分布内らしく, 遠ければ分布外らしい. (c) ImageNet-64 を分布内, iNaturalist を分布外とするときのスコアの分布(test 画像). 距離だけでは AUROC が\nHistInDist\%, $\tau$ で割ると\nHistInOurs\%になる.}
+\def\@captype{figure}\capwidth\linewidth\ecapwidth\linewidth\abovecaptionskip1mm\belowcaptionskip\z@
+\caption{\textbf{\method{} の考え方.} (a) 最近傍の距離. 2つの入力(赤い星)は, それぞれ最も近い train 画像(紺の丸)から同じ距離 $r$ にあり, 距離だけでは近いか遠いかが決まらない. (b) 転置距離を単位にした距離. train 画像とその転置(白い四角)の記述子の距離 $\tau$ を train 画像ごとに持ち, 入力までの距離 $r$ を $\tau$ で割る.}
 \label{fig:teaser}
+\end{minipage}\hfill
+\begin{minipage}[t]{70mm}\vspace{0pt}\centering
+\figinput{fig_hist}\par\vspace{0.5mm}
+\def\@captype{figure}\capwidth\linewidth\ecapwidth\linewidth\abovecaptionskip1mm\belowcaptionskip\z@
+\caption{\textbf{ImageNet-64 を分布内, iNaturalist を分布外としたときのスコアの分布}(test 画像). 左：距離だけのスコア(単位なし). 右：\method. AUROC はそれぞれ\nHistInDist\%と\nHistInOurs\%である.}
+\label{fig:hist}
 \end{minipage}\vspace{4mm}}
 \let\tra@maketitle\@maketitle
 \def\@maketitle{\tra@maketitle\teaserblock}
@@ -51,7 +58,7 @@
 
 提案する \method{} は, train 画像とその転置の記述子の距離(転置距離)を train 画像ごとに1つの数として持ち(図~\ref{fig:teaser}b), 入力から train 画像までの距離をその数で割って, 比の対数を, 近い train 画像から順に順位の逆数の重みで平均する. 調整する重みも, 選ぶ近傍数も, 学習するパラメータもなく, 順伝播は途中で打ち切る.
 
-手法を固定したあとに, 本研究で一度も使っていない画像で1回だけ評価すると, 5つの分布内データセットの自然画像の分布外集合での平均 AUROC は\nOursD\%であり, 同じ拡散モデルを用いる先行研究で最も強い CFS の kNN ヘッド(\nPriorD\%)を\nGapPriorD{}ポイント上回る(図~\ref{fig:teaser}c に1組の例). FPR95 は\nPriorFprD\%から\nFprD\%に下がる. 単位を除くと\nNoUnitD\%に戻る. 一方, 回転と鏡像を当てる2つの MLP を学習する構成には, 51組のうち\nTrainedLossT{}組で負け, 上下反転した分布内の画像でも及ばない(\ref{sec:main}節). 貢献は, 学習のない最近傍のスコア(\ref{sec:method}節), 単位の理論(\ref{sec:theory}節), 比較と対照実験(\ref{sec:exp}節)である.
+手法を固定したあとに, 本研究で一度も使っていない画像で1回だけ評価すると, 5つの分布内データセットの自然画像の分布外集合での平均 AUROC は\nOursD\%であり, 同じ拡散モデルを用いる先行研究で最も強い CFS の kNN ヘッド(\nPriorD\%)を\nGapPriorD{}ポイント上回る(図~\ref{fig:hist} に1組の例). FPR95 は\nPriorFprD\%から\nFprD\%に下がる. 単位を除くと\nNoUnitD\%に戻る. 一方, 回転と鏡像を当てる2つの MLP を学習する構成には, 51組のうち\nTrainedLossT{}組で負け, 上下反転した分布内の画像でも及ばない(\ref{sec:main}節). 貢献は, 学習のない最近傍のスコア(\ref{sec:method}節), 単位の理論(\ref{sec:theory}節), 比較と対照実験(\ref{sec:exp}節)である.
 
 \section{準備}
 \label{sec:prep}
@@ -72,7 +79,7 @@ k=N\,p(x)\,V\,r_{(k)}(x)^{d}
 \label{sec:method}
 \begin{figure*}[t]\centering
 \begin{adjustbox}{max width=0.95\textwidth}\figinput{fig_method}\end{adjustbox}
-\caption{\textbf{推論時に持つのは, 正立の記述子と, train 画像ごとに1つの数だけである.} (a) テスト時は, ノイズ除去器の1回の順伝播を打ち切りブロック X で止め, 読み出しブロック U の出力の平均と標準偏差 $f$ と, X までの各ブロックの振幅の並び $z$ を読む. (b) 事前に, train 画像を, そのままと転置の2通りで同じように通し, 転置距離 $\tau$ を求める. (c) 記述子ごとに, 入力から train 画像までの距離 $r$ を, その train 画像の $\tau$ で割る. 紺は推論時に持つもの, 赤は入力である.}
+\caption{\textbf{\method{} の構成.} (a) テスト時の処理. ノイズ除去器の1回の順伝播を打ち切りブロック X で止め, 読み出しブロック U の出力の平均と標準偏差 $f$ と, X までの各ブロックの振幅の並び $z$ を読む. (b) 事前の処理. train 画像を, そのままと転置の2通りで同じように通し, 転置距離 $\tau$ を求める. (c) スコアの計算. 記述子ごとに, 入力から train 画像までの距離 $r$ を, その train 画像の $\tau$ で割る. 紺は推論時に持つもの, 赤は入力を表す.}
 \label{fig:method}
 \end{figure*}
 \method{} の全体を図~\ref{fig:method}に示す. 学習するものはない.
@@ -134,15 +141,15 @@ s(x)=d_f\,B_f(x)+d_z\,B_z(x)
 
 \section{理論：単位はどこから来るか}
 \label{sec:theory}
-\begin{figure*}[t]\centering
-\begin{adjustbox}{max width=0.95\textwidth}\figinput{fig_defect}\end{adjustbox}
-\caption{\textbf{転置距離は, 分布が縦と横を区別する度合いを映す.} (a) 理想的なノイズ除去器 $D$ は, 入力 $y$ を正立の分布へ引き寄せ(紺), 転置して通して転置で戻すと, 転置した分布へ引き寄せる(赤). その差が応答のずれ $\Delta(y)$ である. (b) 分布が転置で変わらなければ, 2つは一致する. (c) 転置距離は, 転置で符号が変わる成分 $o$ の大きさの2倍である. (d) 学習したノイズ除去器では, 出力のずれは, 切るまでの特徴か, 後ろの層に現れる.}
-\label{fig:defect}
-\end{figure*}
 この節では, 転置距離が何を測るのか, なぜ転置なのか, 割ったスコアが何を表し, いつ精度が上がるのかを順に述べる. 定理1と2つの系は理想的なノイズ除去器についての主張であり, 学習したネットワークの記述子が対称性の破れを映すことは, 証明ではなく, \ref{sec:cause}節で測る.
 
 \subsection{理想的なノイズ除去器は, 分布が縦と横を区別する分だけずれる}
 \label{sec:defect}
+\begin{figure}[t]\centering
+\begin{adjustbox}{max width=\columnwidth}\figinput{fig_shift}\end{adjustbox}
+\caption{\textbf{理想的なノイズ除去器の, 転置に対する応答のずれ.} 縦と横の軸は, 転置が入れ替える2つの画素の値で, 転置は破線についての折り返しになる. (a) 定理1. ノイズ除去器 $D$ は, 入力 $y$ を正立の分布へ引き寄せ(紺), 転置して通して転置で戻すと, 転置した分布へ引き寄せる(赤). 2つの差が応答のずれ $\Delta(y)$ である. (b) 系1. 分布が転置で変わらない場合. 2つの引き寄せは一致する.}
+\label{fig:shift}
+\end{figure}
 分布内の画像 $x$ にノイズを加えたものを $y=x+\sigma\varepsilon$ ($\varepsilon$ の各成分は独立な標準正規分布に従う)とし, その密度を $p_\sigma(y)$ と書く. $y$ から $x$ を当てるとき, 2乗誤差が最も小さい答えは, $y$ になりうる $x$ を, そのもっともらしさで重みをつけて平均したもの(事後平均) $D(y)=\mathrm{E}[x\mid y]$ である. これを理想的なノイズ除去器と呼ぶ. 拡散モデルの学習は, ネットワークを $D$ に近づける.
 
 \textbf{引き寄せ.} $D$ は, 入力を, 密度 $p_\sigma$ が高くなる向きへ動かす~\cite{efron2011tweedie,vincent2011dsm}.
@@ -177,27 +184,27 @@ $\nabla_y$ は勾配, すなわち $y$ の各画素での偏微分を並べた�
 \end{equation}
 となる. 右辺が, $y$ の関数 $\log p_\sigma(\Tm y)$ の勾配になるのは, 転置が画素の並べ替えだからである(並べ替えた先での偏微分を, 元の並びに戻せばよい). 式~\eqref{eq:tw2}から式~\eqref{eq:tweedie}を引くと, 式~\eqref{eq:thm1}を得る.
 
-\textbf{意味.} $p_\sigma(\Tm y)$ は, 分布内の画像を転置してからノイズを加えたものの密度である. $D(y)$ は $y$ を正立の分布のほうへ, $\Tm D(\Tm y)$ は転置した分布のほうへ引き寄せ, ずれはその差である(図~\ref{fig:defect}a). $\ell(y)$ は, $y$ が正立の分布と転置した分布のどちらから来たらしいかを表す量(対数オッズ)で, 正なら正立らしい. ノイズを除くことだけで定義される $D$ が, 正立と転置を見分ける最良の判定の勾配を, 応答のずれとして持っている.
+\textbf{意味.} $p_\sigma(\Tm y)$ は, 分布内の画像を転置してからノイズを加えたものの密度である. $D(y)$ は $y$ を正立の分布のほうへ, $\Tm D(\Tm y)$ は転置した分布のほうへ引き寄せ, ずれはその差である(図~\ref{fig:shift}a). $\ell(y)$ は, $y$ が正立の分布と転置した分布のどちらから来たらしいかを表す量(対数オッズ)で, 正なら正立らしい. ノイズを除くことだけで定義される $D$ が, 正立と転置を見分ける最良の判定の勾配を, 応答のずれとして持っている.
 
 \thm{系1}{(ずれを作るのは, 分布の非対称だけである)}$\Delta(y)$ がすべての $y$ で0になるのは, 分布が転置で変わらないとき, すなわちすべての $x$ で $p(\Tm x)=p(x)$ のときであり, そのときに限る.\par\vspace{0.6mm}
 
-分布が転置で変わらなければ, 2つの密度は同じで, 引き寄せも同じになる(図~\ref{fig:defect}b). 逆に, ずれがどこでも0なら, $\ell$ の勾配がどこでも0なので $\ell$ は定数であり, 2つの密度の積分はどちらも1なので, その定数は0である.
+分布が転置で変わらなければ, 2つの密度は同じで, 引き寄せも同じになる(図~\ref{fig:shift}b). 逆に, ずれがどこでも0なら, $\ell$ の勾配がどこでも0なので $\ell$ は定数であり, 2つの密度の積分はどちらも1なので, その定数は0である.
 
-\begin{figure*}[t]\centering
-\begin{adjustbox}{max width=0.95\textwidth}\figinput{fig_why}\end{adjustbox}
-\caption{\textbf{使える変換は8つだけで, その中の転置は, どの分布内でも分布が破っている.} (a) 隣が2つしかない画素(数は隣の数)は四隅だけなので, 隣り合いを保つ並べ替えは, 隅とその隣の行き先で決まる. (b) 8つの対称変換. 縦に並ぶ2つは, 分布が左右反転で変わらないときに同じずれを生む. 数は, 変換した train 画像を正立のものと見分ける AUROC(\%)の, 5つの分布内での最小. (c) スコアは, 入力(星)のまわりの転置距離 $\bar{\tau}$ を半径とする球に train 画像(丸)が入る確率の対数である. (d) 単位の部分を足すと, 平均の差も広がりも増える.}
-\label{fig:why}
-\end{figure*}
 
 \subsection{記述子と, 学習したネットワーク}
 \label{sec:evenodd}
-\textbf{記述子の2つの成分.} \method{} が読むのは, 出力ではなく, 途中のブロックの記述子である. 記述子 $g$ を, $e(x)=\{g(x)+g(\Tm x)\}/2$ と $o(x)=\{g(x)-g(\Tm x)\}/2$ に分ける. $x$ を転置すると, $e$ は変わらず, $o$ は符号が変わる. $g(x)=e(x)+o(x)$, $g(\Tm x)=e(x)-o(x)$ なので, $\tau_g(i)=2\,|o(x_i)|$ である(図~\ref{fig:defect}c). 転置距離は, 記述子のうち, 画像が正立か転置かで変わる成分の大きさである.
+\begin{figure}[t]\centering
+\begin{adjustbox}{max width=\columnwidth}\figinput{fig_desc}\end{adjustbox}
+\caption{\textbf{記述子の2つの成分と, 学習したノイズ除去器でずれが現れる場所.} (a) 記述子 $g$ を, 転置で変わらない成分 $e$ と, 転置で符号が変わる成分 $o$ に分ける. 転置距離は $o$ の大きさの2倍である. (b) 命題2. ブロックの直後で切ったとき, 出力のずれは, 切るまでの特徴 $h$ か, 後ろの層 $\Psi$ の少なくとも一方に現れる.}
+\label{fig:desc}
+\end{figure}
+\textbf{記述子の2つの成分.} \method{} が読むのは, 出力ではなく, 途中のブロックの記述子である. 記述子 $g$ を, $e(x)=\{g(x)+g(\Tm x)\}/2$ と $o(x)=\{g(x)-g(\Tm x)\}/2$ に分ける. $x$ を転置すると, $e$ は変わらず, $o$ は符号が変わる. $g(x)=e(x)+o(x)$, $g(\Tm x)=e(x)-o(x)$ なので, $\tau_g(i)=2\,|o(x_i)|$ である(図~\ref{fig:desc}a). 転置距離は, 記述子のうち, 画像が正立か転置かで変わる成分の大きさである.
 
 \thm{補題1}{(記述子の動き)}あるブロックの特徴マップが, 入力の転置に対して, 位置を転置し, チャネルを並べ替えたものになるとする. このとき, 振幅 [式~\eqref{eq:amp}]は変わらない. チャネルごとの平均と標準偏差は, チャネルの並べ替えを受けるだけであり, 並べ替えがなければ変わらない.\par\vspace{0.6mm}
 
 位置についての平均, 標準偏差, 最大値は, 位置を並べ替えても変わらないからである. 系1と合わせると, 分布が転置で変わらず, ネットワークの各ブロックがそれをチャネルの並べ替えなしに実現しているなら, $o$ に残るのは, 加えたノイズの違い($\varepsilon$ と $\Tm\varepsilon$)の分だけである. それを超える分は, 分布が縦と横を区別することでしか生じない.
 
-\textbf{学習したネットワーク.} 学習したノイズ除去器 $D_\theta$ は $D$ に一致せず, 各ブロックが上の仮定を満たすとも限らない. それでも, 出力のずれは内部のどこかに現れる. $D_\theta$ をあるブロックの直後で切り, そこまでの計算を $h$ (後ろの層が読む特徴. 切った位置をまたぐスキップ接続を含む), 後ろの層の計算を $\Psi$ と書く. $D_\theta(y)=\Psi\{h(y)\}$ である(図~\ref{fig:defect}d). 特徴の転置は, 空間の2つの軸の入れ替えである.
+\textbf{学習したネットワーク.} 学習したノイズ除去器 $D_\theta$ は $D$ に一致せず, 各ブロックが上の仮定を満たすとも限らない. それでも, 出力のずれは内部のどこかに現れる. $D_\theta$ をあるブロックの直後で切り, そこまでの計算を $h$ (後ろの層が読む特徴. 切った位置をまたぐスキップ接続を含む), 後ろの層の計算を $\Psi$ と書く. $D_\theta(y)=\Psi\{h(y)\}$ である(図~\ref{fig:desc}b). 特徴の転置は, 空間の2つの軸の入れ替えである.
 
 \thm{命題2}{(ずれは, 特徴か, 後ろの層にある)}$D$ との誤差を $\epsilon(y)=|D_\theta(y)-D(y)|$ と書くと,
 \begin{equation}
@@ -213,27 +220,24 @@ $\nabla_y$ は勾配, すなわち $y$ の各画素での偏微分を並べた�
 
 \subsection{8つの対称変換の中の転置}
 \label{sec:which}
-単位を作る変換には, 向きだけを変えることを求める. すなわち, (i) 画素を並べ替えるだけで値を変えず(各画素に独立なノイズの分布も変わらない), (ii) 隣り合う画素を, 隣り合う画素に移す(畳み込みが見る並びを壊さない).
+\begin{figure}[t]\centering
+\begin{adjustbox}{max width=\columnwidth}\figinput{fig_sym}\end{adjustbox}
+\caption{\textbf{正方形の8つの対称変換.} 縦に並ぶ2つは, 分布が左右反転で変わらないときに同じずれを生む組である. 数は, 変換した train 画像を正立のものと見分ける AUROC(\%)の, 5つの分布内での最小である.}
+\label{fig:sym}
+\end{figure}
+単位を作る変換には, 画素を並べ替えるだけで値を変えず(各画素に独立なノイズの分布も変わらない), 隣り合う画素を隣り合う画素に移す(畳み込みが見る並びを壊さない)ことを求める.
 
 \thm{定理2}{(使える変換)}縦横 $n$ 画素($n\geq 2$)の画像の画素の並べ替えのうち, 上下左右に隣り合う2つの画素を, つねに隣り合う2つの画素に移すものは, 正方形の8つの対称変換だけである.\par\vspace{0.6mm}
 
-隣が2つしかない画素は四隅だけなので, 隅は隅に移る. 隅の行き先(4通り)と, その2つの隣の行き先(2通り)を決めると, 残りは1通りに決まる(図~\ref{fig:why}a).
-
-8つの変換を図~\ref{fig:why}b に示す(反転置は, もう1本の対角線についての折り返しである). 定理1は, 転置に限らず, この8つのどの変換 $\Hm$ についても成り立つ. $\Delta_{\Hm}(y)=\Hm^{-1}D(\Hm y)-D(y)$ と書くと,
-\begin{equation}
-\Delta_{\Hm}(y)=\sigma^{2}\,\nabla_{y}\log\frac{p_\sigma(\Hm y)}{p_\sigma(y)}
-\label{eq:thmH}
-\end{equation}
-である.
-
-\thm{系2}{(同じずれを生む変換)}変換 $\Sm$ が分布を変えない[すべての $x$ で $p(\Sm x)=p(x)$]とする. このとき, どの変換 $\Hm$ についても, $\Hm$ のあとに $\Sm$ を続けた $\Sm\Hm$ のずれは, $\Hm$ のずれに等しい[$\Delta_{\Sm\Hm}(y)=\Delta_{\Hm}(y)$]. $\Sm$ 自身のずれは0である.\par\vspace{0.6mm}
-
-$\Sm$ が分布を変えなければ $p_\sigma(\Sm\Hm y)=p_\sigma(\Hm y)$ なので, 式~\eqref{eq:thmH}の右辺が変わらないからである. 自然画像の多くは, 左右を反転しても不自然にならない. 左右反転が分布を変えないとき, 8つの変換は, 同じずれを生む2つずつの組に分かれる(図~\ref{fig:why}b. 群の言葉では剰余類という). 分布内にとどまる組1, 上下が逆になる組2, 横倒しになる組3と組4である. 転置は, 270度回転のあとに左右反転を続けたものなので, 270度回転と同じずれを生む. 組ごとに1つを使えば足りる.
-
-転置を選ぶ理由は2つある. 第1に, 縦と横を入れ替える組3と組4の変換は, 調べた5つの分布内のどれでも, 分布が破っている(\ref{sec:cause}節). 第2に, その4つのうち, 2回行うと元に戻るのは転置と反転置だけであり, $x$ と $\Tm x$ が2枚で閉じた組になる(2つの違いは180度回転だけ).
+隣が2つしかない画素は四隅だけなので, 並べ替えは隅とその隣の行き先で決まる. 定理1は, 8つのどの変換についても成り立つ. 分布が左右反転で変わらないときは, ある変換のあとに左右反転を続けても密度の比が変わらず, 同じずれになるので, 8つは2つずつの組に分かれる(図~\ref{fig:sym}). 転置を選ぶのは, 縦と横を入れ替える組3と組4が, 調べた5つの分布内のすべてで破れており(\ref{sec:cause}節), そのうち2回行うと元に戻るのが転置と反転置だけだからである.
 
 \subsection{スコアの意味}
 \label{sec:mass}
+\begin{figure}[t]\centering
+\begin{adjustbox}{max width=\columnwidth}\figinput{fig_score}\end{adjustbox}
+\caption{\textbf{\method{} のスコアの意味と, 単位の部分の効果.} (a) スコアは, 入力(星)を中心とし, そのまわりの転置距離 $\bar{\tau}$ を半径とする球に, train 画像(丸)が入る確率の対数である(\ref{sec:mass}節). (b) 命題1. 距離の部分 $s_r$ に単位の部分 $s_\tau$ を足したときの, 分布内と分布外のスコアの分布(\ref{sec:two}節).}
+\label{fig:score}
+\end{figure}
 記述子を1つに固定する. 式~\eqref{eq:knn}の対数をとり, 距離について解くと
 \begin{equation}
 -\log r_{(k)}(x)=\frac{1}{d}\bigl\{\log p(x)+\log(NV)-\log k\bigr\}
@@ -244,7 +248,7 @@ $\Sm$ が分布を変えなければ $p_\sigma(\Sm\Hm y)=p_\sigma(\Hm y)$ なの
 d\,B_g(x)=\log\bigl\{p(x)\,V\,\bar{\tau}(x)^{d}\bigr\}+c_1
 \label{eq:mass}
 \end{equation}
-となる($c_1$ は入力によらない定数, $p$ は記述子の密度). $p(x)V\bar{\tau}(x)^{d}$ は「密度$\times$体積」であり, 入力を中心とし, そのまわりの転置距離を半径とする球に train 画像が入る確率である(図~\ref{fig:why}c). 密度が高いほど, また, そのまわりでノイズ除去器が縦と横を強く区別するほど, スコアは高い.
+となる($c_1$ は入力によらない定数, $p$ は記述子の密度). $p(x)V\bar{\tau}(x)^{d}$ は「密度$\times$体積」であり, 入力を中心とし, そのまわりの転置距離を半径とする球に train 画像が入る確率である(図~\ref{fig:score}a). 密度が高いほど, また, そのまわりでノイズ除去器が縦と横を強く区別するほど, スコアは高い.
 
 \label{sec:local}
 $\tau(i)$ の代わりに, $x_i$ から $K$ 番目に近い train 画像までの距離 $\lambda(i)$ を単位にすると, 式~\eqref{eq:knn}から $V\lambda(i)^{d}=K/\{N\,p(x_i)\}$ なので, $p(x)V\lambda^{d}\approx K/N$ となり, 密度が打ち消されて定数しか残らない. 近傍から決めた長さは密度そのものであり, 単位にならない.
@@ -265,10 +269,10 @@ $\tau(i)$ の代わりに, $x_i$ から $K$ 番目に近い train 画像まで�
 \end{equation}
 のときであり, そのときに限る.\par\vspace{0.6mm}
 
-分布内の1枚と分布外の1枚のスコアの差は, 平均 $m_r+m_\tau$, 分散 $v_r+v_\tau+2c$ の正規分布に従い, それが正である確率が式~\eqref{eq:two}である. 単位の部分を足すと, 平均の差も分散も増え(図~\ref{fig:why}d), 式~\eqref{eq:cond}は前者が上回る条件である. 単位が効くには, 分布外の画像が, 転置距離の小さい train 画像のそばに来ること($m_\tau>0$)が要る. これは分布外の分布の条件で, 理論からは導けず, 実験で測る(\ref{sec:ctrl}節).
+分布内の1枚と分布外の1枚のスコアの差は, 平均 $m_r+m_\tau$, 分散 $v_r+v_\tau+2c$ の正規分布に従い, それが正である確率が式~\eqref{eq:two}である. 単位の部分を足すと, 平均の差も分散も増え(図~\ref{fig:score}b), 式~\eqref{eq:cond}は前者が上回る条件である. 単位が効くには, 分布外の画像が, 転置距離の小さい train 画像のそばに来ること($m_\tau>0$)が要る. これは分布外の分布の条件で, 理論からは導けず, 実験で測る(\ref{sec:ctrl}節).
 
 \begin{table*}[t]\centering\scriptsize\setlength{\tabcolsep}{3.2pt}\renewcommand{\arraystretch}{0.9}
-\caption{\textbf{\method{} は, 5つの平均で先行研究で最も強い CFS を\nGapPriorD{}ポイント上回る.} AUROC(\%. 各集合500枚). 上：確認用の画像. 下：残りの先行手法(test 画像でだけ評価した). 左の5列：分布内ごとの, 自然画像の分布外集合の平均. 上下反転(上下反転した分布内の画像)と FPR95(低いほどよい)：5つの平均. $\dagger$：その列での先行研究の最良. \protect\colorbox{firstblue}{\textbf{水色の太字}}：\method{} がそれに並ぶか上回る列. 順伝播：1枚あたりの回数(+は逆伝播). $\ddagger$：X で打ち切った順伝播の時間を, 1回の順伝播の時間で割った値. 秒/枚：前処理を終えた画像からスコアまでの1枚あたりの時間(1枚の RTX 2080 Ti, fp32. 5つの分布内の平均. 補足資料 S.1).}
+\caption{\textbf{5つの分布内データセットでの先行手法との比較.} AUROC(\%. 各集合500枚). 上：確認用の画像. 下：残りの先行手法(test 画像でだけ評価した). 左の5列：分布内ごとの, 自然画像の分布外集合での平均. 上下反転(上下反転した分布内の画像)と FPR95(低いほどよい)：5つの平均. $\dagger$：その列での先行研究の最良. \protect\colorbox{firstblue}{\textbf{水色の太字}}：\method{} がそれに並ぶか上回る列. 順伝播：1枚あたりの回数(+は逆伝播). $\ddagger$：X で打ち切った順伝播の時間を, 1回の順伝播の時間で割った値. 秒/枚：前処理を終えた画像からスコアまでの1枚あたりの時間(1枚の RTX 2080 Ti, fp32. 5つの分布内の平均. 補足資料 S.1).}
 \label{tab:main}
 \begin{adjustbox}{max width=\textwidth}\begin{tabular}{@{}lcccccccccc@{}}\toprule
 & \multicolumn{5}{c}{分布内(自然画像の分布外集合の平均)} & & & & & \\\cmidrule(lr){2-6}
@@ -296,7 +300,7 @@ $\tau(i)$ の代わりに, $x_i$ から $K$ 番目に近い train 画像まで�
 \textbf{学習を用いる構成.} 単位の代わりに, 回転と鏡像を当てる2つの MLP を学習して読み出しブロックの最近傍のスコアに足す構成(全順伝播を要する)は, test 画像で\nTrainedT\%, 上下反転で\nTrainedUdT\%である. \method{} は, 51組のうち\nTrainedWinT{}組で勝ち, \nTrainedTieT{}組で引き分け, \nTrainedLossT{}組で負け, 上下反転では及ばない. 平均で \method{} のほうが高いのは, ImageNet-64(\nOursInT\%に対して\nTrainedInT\%)によるものである.
 
 \begin{table*}[t]\centering\scriptsize\setlength{\tabcolsep}{4.2pt}\renewcommand{\arraystretch}{0.92}
-\caption{\textbf{縦と横を入れ替える4つの変換は, どの分布内でも見分けられ, 同じ精度の単位になる.} 組：図~\ref{fig:why}b. 見分けやすさ：\ref{sec:blocks}節(\%. 読み出しブロックでの値). 右の4列：その変換だけで単位を作ったときの, 自然画像の分布外集合での平均 AUROC(\%. val1, val2, $z_\tau$ は train 画像5000枚のバンク. --：評価していない). $z_\tau$：単位の部分が作る平均の差 $m_\tau/\sqrt{v_r}$ (val2. 命題1). 下の4行：複数の変換の幾何平均と, 単位なし.}
+\caption{\textbf{単位を作る対称変換ごとの, 見分けやすさと平均 AUROC}(\%). 組：図~\ref{fig:sym}. 見分けやすさ：\ref{sec:blocks}節(読み出しブロックでの値). 右の4列：その変換だけで単位を作ったときの, 自然画像の分布外集合での平均 AUROC(val1, val2, $z_\tau$ は train 画像5000枚のバンク. --：評価していない). $z_\tau$：単位の部分が作る平均の差 $m_\tau/\sqrt{v_r}$ (val2. 命題1). 下の4行：複数の変換の幾何平均と, 単位なし.}
 \label{tab:unit}
 \begin{tabular}{@{}llccccccccc@{}}\toprule
 & & \multicolumn{5}{c}{見分けやすさ(train 画像)} & \multicolumn{4}{c}{単位にしたとき}\\\cmidrule(lr){3-7}\cmidrule(lr){8-11}
@@ -312,7 +316,7 @@ $\tau(i)$ の代わりに, $x_i$ から $K$ 番目に近い train 画像まで�
 \textbf{見分けられる変換だけが単位になり, 転置1つで足りる.} 変換を1つだけ使って単位を作ると(表~\ref{tab:unit}の右), 分布が保つ左右反転では, 単位を使わない場合より低くなる(val1 と val2 で\nValHfOne{}と\nValHfTwo\%. 単位なしは\nValNoneOne{}と\nValNoneTwo\%). SVHN で見分けにくい上下反転を単位にすると, SVHN の AUROC は test 画像で\nNoUnitSvhnT\%から\nUVfSvhnT\%に下がる. 縦と横を入れ替える4つは, どれも同じ精度になる(val2 で\nValSwapTwoMin{}から\nValSwapTwoMax\%). 複数の変換による動きを幾何平均しても, 転置1つを上回らない. 恒等変換を除く7つすべてを使うと test 画像で\nSevenT\%であり, 転置1つ(\nOursT\%)のほうが\nGapSevenT{}ポイント(95\%信頼区間\nGapSevenLoT--\nGapSevenHiT)高い.
 
 \begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{1.5pt}\renewcommand{\arraystretch}{0.92}
-\caption{\textbf{正方形の対称変換でない変換は, 単位として劣る.} 単位を作るものを替えたときの, 自然画像の分布外集合での平均 AUROC(\%). 並：画素の並べ替えである. 隣：隣り合う画素を保つ. 式：式~\eqref{eq:two}に組ごとの平均と分散を入れた値(val2). $z_\tau$：表~\ref{tab:unit}と同じ. 分散：$s_r+s_\tau$ と $s_r$ の分散の比. 色の3行の右の3列は測っていない.}
+\caption{\textbf{単位を作る変換を替えたときの平均 AUROC}(\%). 正方形の対称変換でない変換との比較. 値は自然画像の分布外集合での平均. 並：画素の並べ替えである. 隣：隣り合う画素を保つ. 式：式~\eqref{eq:two}に組ごとの平均と分散を入れた値(val2). $z_\tau$：表~\ref{tab:unit}と同じ. 分散：$s_r+s_\tau$ と $s_r$ の分散の比. 色の3行の右の3列は測っていない.}
 \label{tab:ctrl}
 \begin{tabular}{@{}lccccccc@{}}\toprule
 単位を作るもの & 並 & 隣 & val1 & val2 & 式 & $z_\tau$ & 分散\\\midrule
