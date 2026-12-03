@@ -533,7 +533,7 @@ def bound(t):                                        # x of the encoder / decode
 cz = lambda v: ' '.join(f'({i + 1},{"nan" if x is None else f"{x:.3f}"})' for i, x in enumerate(v))
 L = ['% written by gen/mk.py from data/prof5.json (the five ID models of the main text: mean over images of the amplitude of every block up to X; noise seed 0)',
      '\\begin{tikzpicture}',
-     '\\begin{groupplot}[group style={group size=5 by 2, horizontal sep=7.5mm, vertical sep=5mm}, width=41mm, height=31mm, unbounded coords=jump, tick label style={font=\\figlab}, title style={font=\\scriptsize, yshift=-1.5mm, text height=1.6ex, text depth=0.3ex},',
+     '\\begin{groupplot}[group style={group size=5 by 2, horizontal sep=7.5mm, vertical sep=5mm}, width=41mm, height=31mm, unbounded coords=discard, tick label style={font=\\figlab}, title style={font=\\scriptsize, yshift=-1.5mm, text height=1.6ex, text depth=0.3ex},',
      '  xlabel style={font=\\figlab}, ylabel style={font=\\figlab}, xlabel={ブロック(入力側 $\\rightarrow$ X)}, every axis plot/.append style={line width=0.7pt},',
      '  legend style={font=\\figlab, draw=none, fill=none, legend columns=3, /tikz/every even column/.append style={column sep=3mm}}]']
 for row, (suf, yl) in enumerate((('raw', '振幅 $a_h$'), ('z', '$(a_h-\\bar{a}_h)/\\mathrm{sd}_h$'))):
@@ -541,7 +541,7 @@ for row, (suf, yl) in enumerate((('raw', '振幅 $a_h$'), ('z', '$(a_h-\\bar{a}_
         v = PF[t]; assert len(v['id_z']) == v['n_profile'] == v['i_X'] + 1 and BLK[t]['iu'] == v['i_U'] and BLK[t]['ix'] == v['i_X'] and v['n_id'] == 500 and v['n_bank'] == (10000 if t == 'in64' else 50000)
         L.append('\\nextgroupplot[' + (f'title={{{NAME[t]}}}, xlabel={{}}' if row == 0 else '') + (f', ylabel={{{yl}}}' if k == 0 else '') + (', legend to name=profleg' if row == 0 and k == 0 else '') + ']')
         L.append(bline(bound(t))); L.append(vline(v['i_U'] + 1, 'U', 0.08))
-        msk = lambda w: [None if zz is None else x for x, zz in zip(w, v['id_z'])]          # the 1x1 blocks of the SVHN model (the same amplitude for every image) are left out in both rows
+        msk = lambda w: [None if zz is None else x for x, zz in zip(w, v['id_z'])]          # the 1x1 blocks of the SVHN model (the same amplitude for every image) carry no point in either row; the line joins the blocks before and after them (unbounded coords=discard), so that the curve is not cut
         for key, st in (('id', 'black'), ('tr', 'navyc'), ('ood', 'redc')): L.append(f'\\addplot[{st}] coordinates {{{cz(msk(v[key + "_" + suf]))}}};')
         if row == 0 and k == 0: L.append('\\legend{分布内の test 画像, 転置した train 画像, 自然画像の分布外集合(平均)}')
 L += ['\\end{groupplot}', '\\end{tikzpicture}\\\\[-0.5mm]', '\\pgfplotslegendfromname{profleg}']
@@ -553,7 +553,7 @@ for t in TAGS:                                       # the largest shift of the 
 assert [i for i, x in enumerate(PF['l6svhn']['id_z']) if x is None] == [4, 5, 6] and all(x is not None for t in TAGS if t != 'l6svhn' for x in PF[t]['id_z'])
 num('PriorHead', ' & '.join(SHORT[m] for m in PRIOR))                                                  # the column heads of the per-pair tables of the test split
 W['numbers.tex'] = '% written by gen/mk.py\n' + ''.join(f'\\newcommand{{\\n{k}}}{{{v}}}\n' for k, v in NUM.items())
-USED = ['numbers.tex', 'tab_main.tex', 'tab_unit.tex', 'tab_ctrl.tex', 'figs/fig_hist_in64.tex',                                 # the main text
+USED = ['numbers.tex', 'tab_main.tex', 'tab_unit.tex', 'tab_ctrl.tex',                                 # the main text
         'supp_models.tex', 'supp_pairs_conf.tex', 'supp_pairs_test.tex', 'supp_pairs_testf.tex', 'figs/fig_blk.tex', 'supp_u256.tex', 'figs/fig_amp256.tex', 'figs/fig_prof5.tex']   # the supplement (pages 10-16); the other tables are computed and checked but not written
 assert set(USED) <= set(W), sorted(set(USED) - set(W))
 for fn in USED: open(os.path.join(OUT, fn), 'w', encoding='utf-8').write(W[fn])

@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="paper/BURST_JA_1202b.pdf"><b>原稿 PDF</b></a>&emsp;·&emsp;<a href="slides/BURST_JA_1130.pdf"><b>スライド</b></a>&emsp;·&emsp;<a href="paper/tex"><b>LaTeX ソース</b></a>&emsp;·&emsp;<a href="code/burst_score.py"><b>コード</b></a>&emsp;·&emsp;<a href="#引用"><b>引用</b></a>
+  <a href="paper/BURST_JA_1203.pdf"><b>原稿 PDF</b></a>&emsp;·&emsp;<a href="slides/BURST_JA_1130.pdf"><b>スライド</b></a>&emsp;·&emsp;<a href="paper/tex"><b>LaTeX ソース</b></a>&emsp;·&emsp;<a href="code/burst_score.py"><b>コード</b></a>&emsp;·&emsp;<a href="#引用"><b>引用</b></a>
 </p>
 
 <table align="center">
@@ -72,7 +72,7 @@ $`f`$ は長さ1に正規化し、$`z`$ は正立の train 画像の平均と標
 ## 構成
 
 ```
-paper/BURST_JA_1202b.pdf   原稿(日本語、本文と参考文献の9ページ、補足資料7ページ)
+paper/BURST_JA_1203.pdf   原稿(日本語、本文8ページ、参考文献、Appendix。全24ページ)
 paper/tex/                 原稿の LaTeX ソース(pLaTeX。数値と表は data/ の結果から gen/mk.py で書き出す)
 slides/BURST_JA_1130.pdf   発表スライド(日本語、本文10ページ)
 code/burst_score.py        スコアの参照実装

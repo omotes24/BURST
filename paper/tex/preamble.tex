@@ -20,6 +20,7 @@
 \renewcommand{\MIRUPreface}{}
 \makeatother
 \newcommand{\Tm}{\mathbf{T}}            % the transposition acting on the image (a matrix: bold)
+\newcommand{\Qm}{\mathbf{Q}}            % an orthogonal matrix (Appendix A)
 \newcommand{\Hm}{\mathbf{H}}            % a symmetry of the square (or any orthogonal matrix) acting on the image
 \newcommand{\Sm}{\mathbf{S}}\newcommand{\Rm}{\mathbf{R}}\renewcommand{\Im}{\mathbf{I}}   % horizontal flip, rotation by 90 degrees, identity
 \newcommand{\thm}[2]{\par\vspace{0.6mm}\noindent\textbf{#1}#2\textbf{.}\ }             % a numbered statement: \thm{定理1}{(名前)}
@@ -40,6 +41,10 @@
 \renewenvironment{table}{\@floatenv\capwidth\columnwidth\ecapwidth\columnwidth\abovecaptionskip\z@\belowcaptionskip1mm\@float{table}}{\end@float}
 \makeatother
 \input{numbers}
+\input{numbers2}\newif\ifab\input{supp_ab_on}
+% the sections of the appendix (change the order here)
+\newcommand{\appTheory}{Appendix~A}\newcommand{\appModels}{Appendix~B}\newcommand{\appCheck}{Appendix~C}\newcommand{\appAll}{Appendix~D}\newcommand{\appRes}{Appendix~E}
+\newcommand{\appTf}{Appendix~F}\newcommand{\appRot}{Appendix~G}\newcommand{\appInterv}{Appendix~H}\newcommand{\appShift}{Appendix~I}\newcommand{\appProp}{Appendix~J}
 \usepackage{etoolbox}
 \makeatletter
 \patchcmd{\@makecaption}{\vskip-1.5mm}{\vskip0.3mm}{}{\PackageError{main}{makecaption not patched}{}}

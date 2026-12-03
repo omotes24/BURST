@@ -8,7 +8,7 @@
 import os, re, subprocess, sys, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.dirname(HERE); TMP = os.path.join(HERE, '_figbuild'); PDF = os.path.join(OUT, 'figs', 'pdf')
 # name -> how the source is set in the paper: 'row' = panels spread over the width of the text, 'pic' = one picture at its own width, 'par' = a centred picture with its legend on the next line
-FIGS = {'fig_teaser': 'pic', 'fig_hist': 'pic', 'fig_method': 'pic', 'fig_shift': 'pic', 'fig_desc': 'pic', 'fig_sym': 'pic', 'fig_score': 'pic', 'fig_blk': 'par', 'fig_amp256': 'par', 'fig_prof5': 'par'}
+FIGS = {'fig_teaser': 'pic', 'fig_method': 'pic', 'fig_shift': 'pic', 'fig_desc': 'pic', 'fig_sym': 'pic', 'fig_score': 'pic', 'fig_rot': 'pic', 'fig_blk': 'par', 'fig_amp256': 'par', 'fig_prof5': 'par'}
 args = sys.argv[1:]; fmap = None
 if '--map' in args: i = args.index('--map'); fmap = args[i + 1]; del args[i:i + 2]
 names = args or list(FIGS); assert all(n in FIGS for n in names), names
